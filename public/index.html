@@ -1,0 +1,27 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyen-ARTEX — Asisten Bug Bounty</title>
+<style>body{font-family:system-ui,sans-serif;background:#fff7ed;color:#431407;margin:0;padding:20px;max-width:860px;margin:auto}
+h1{color:#ea580c}.card{background:#fff;border:2px solid #fed7aa;border-radius:16px;padding:16px;margin:14px 0}
+button{background:#ea580c;color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+input,select,textarea{width:100%;padding:9px;border:1px solid #fdba74;border-radius:10px;margin:5px 0;box-sizing:border-box}
+pre{background:#431407;color:#ffedd5;padding:12px;border-radius:12px;overflow:auto;font-size:13px}
+.cat{font-size:64px;line-height:1}</style></head><body>
+<div class="cat">🐱</div><h1>Oyen-ARTEX</h1>
+<p>Meong! Aku Oyen, asisten bug bounty ringan: dual ledger aset vs eksplorasi, finding wajib bukti + counterevidence, worker Hermes, sandbox allowlist.</p>
+<div class="card"><h3>Cakupan</h3><pre id="cov">memuat…</pre><button onclick="cov()">Muat ulang</button></div>
+<div class="card"><h3>Tambah aset</h3><input id="an" placeholder="mis. api.contoh.com/login"><button onclick="addAsset()">Tambah</button></div>
+<div class="card"><h3>Tambah finding (bukti wajib)</h3>
+<input id="ft" placeholder="Judul finding"><textarea id="fp" placeholder="Evidence proof (kutipan response)"></textarea>
+<textarea id="fc" placeholder="Counterevidence: bukti yang melemahkan finding ini"></textarea>
+<button onclick="addFinding()">Simpan finding</button></div>
+<div class="card"><h3>Tugas Hermes (sandbox)</h3>
+<select id="cmd"><option>echo</option><option>date</option><option>uname</option><option>uptime</option></select>
+<button onclick="job()">Jalankan</button><pre id="out"></pre></div>
+<script>
+const J=(u,m,b)=>fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+async function cov(){document.getElementById('cov').textContent=JSON.stringify(await J('/api/coverage','GET'),null,2)}
+async function addAsset(){await J('/api/assets','POST',{name:an.value});cov()}
+async function addFinding(){const r=await J('/api/findings','POST',{title:ft.value,evidence:{proof:fp.value},counterevidence:fc.value});out.textContent=JSON.stringify(r,null,2);cov()}
+async function job(){const j=await J('/api/jobs','POST',{type:'sandbox',cmd:cmd.value,args:['halo dari Oyen']});out.textContent='antre '+j.id;setTimeout(async()=>{out.textContent=JSON.stringify(await J('/api/jobs','GET'),null,2)},800)}
+cov();
+</script></body></html>
